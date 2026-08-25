@@ -1,19 +1,19 @@
 {
-  "name": "bluff-party",
-  "version": "1.0.0",
-  "description": "A Fibbage-style multiplayer party game - bluff your friends with fake answers!",
-  "main": "server/index.js",
-  "scripts": {
-    "start": "node server/index.js",
-    "dev": "node server/index.js"
-  },
-  "dependencies": {
-    "express": "^4.19.2",
-    "socket.io": "^4.7.5",
-    "sqlite": "^5.1.1",
-    "sqlite3": "^6.0.1"
-  },
-  "engines": {
-    "node": ">=18.0.0"
-  }
+    "name": "bluff-party",
+    "version": "1.0.0",
+    "description": "A Fibbage-style multiplayer party game - bluff your friends with fake answers!",
+    "main": "server/index.js",
+    "scripts": {
+        "start": "node server/index.js",
+        "dev": "node server/index.js"
+    },
+    "dependencies": {
+        "express": "^4.19.2",
+        "socket.io": "^4.7.5",
+        "sqlite": "^5.1.1",
+        "sqlite3": "^5.1.7"
+    },
+    "engines": {
+        "node": "20.x"
+    }
 }
