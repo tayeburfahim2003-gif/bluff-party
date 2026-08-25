@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Admin - Database View</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #1a1a2e;
+            color: #eee;
+            padding: 20px;
+        }
+        
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        
+        th,
+        td {
+            border: 1px solid #444;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        
+        th {
+            background: #2a2a4e;
+        }
+        
+        .total {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>📊 Database Viewer</h1>
+    <div id="loading">Loading...</div>
+    <table id="data-table" style="display:none;">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Avatar</th>
+                <th>Total Score</th>
+                <th>Games Played</th>
+                <th>Games Won</th>
+                <th>Best Game</th>
+                <th>Last Played</th>
+            </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+    </table>
+    <div id="no-data" style="display:none; text-align:center; padding:40px; color:#888;">
+        No games played yet! 🎮
+    </div>
+
+    <script>
+        fetch('/api/leaderboard?limit=100')
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+
+                if (!data.players || data.players.length === 0) {
+                    document.getElementById('no-data').style.display = 'block';
+                    return;
+                }
+
+                const table = document.getElementById('data-table');
+                const tbody = document.getElementById('table-body');
+                table.style.display = 'table';
+
+                data.players.forEach((p, i) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${i + 1}</td>
+                        <td><strong>${p.name}</strong></td>
+                        <td>${p.avatar || 'fox'}</td>
+                        <td class="total">${p.total_score}</td>
+                        <td>${p.games_played}</td>
+                        <td>${p.games_won}</td>
+                        <td>${p.best_single_game_score}</td>
+                        <td>${p.last_played_at ? new Date(p.last_played_at).toLocaleDateString() : '-'}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(err => {
+                document.getElementById('loading').textContent = '❌ Failed to load data: ' + err.message;
+            });
+    </script>
+</body>
+
+</html>

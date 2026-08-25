@@ -5,7 +5,9 @@
     "main": "server/index.js",
     "scripts": {
         "start": "node server/index.js",
-        "dev": "node server/index.js"
+        "dev": "node server/index.js",
+        "db:view": "sqlite3 bluff-party.db \"SELECT * FROM player_stats;\"",
+        "db:leaderboard": "sqlite3 bluff-party.db \"SELECT name, total_score, games_played, games_won FROM player_stats ORDER BY total_score DESC;\""
     },
     "dependencies": {
         "express": "^4.19.2",
