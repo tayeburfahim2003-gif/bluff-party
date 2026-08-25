@@ -2,6 +2,8 @@ const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
 const path = require("path");
+const fs = require("fs"); // <-- ADD THIS
+const https = require("https"); // <-- ADD THIS
 const { getRandomPrompts, CATEGORIES } = require("./prompts");
 const { getRandomPatterns, DIFFICULTIES } = require("./patterns");
 const { initDatabase, recordGameResult, getTopPlayers } = require("./db");
@@ -35,10 +37,78 @@ app.get("/api/leaderboard", async(req, res) => {
 app.get("/api/categories", (req, res) => {
     res.json({ categories: CATEGORIES });
 });
-
 app.get("/api/pattern-difficulties", (req, res) => {
     res.json({ difficulties: DIFFICULTIES });
 });
+
+// ---- AUTO-SYNC FROM RENDER ON STARTUP ----
+// This fetches data from Render.com and saves it to your local database
+// so you can see it in VS Code SQLite Viewer
+
+// ⚠️ REPLACE 'your-actual-app' with your actual Render app name!
+const RENDER_URL = 'https://bluff-party.onrender.com/api/leaderboard?limit=100';
+
+function autoSyncFromRender() {
+    console.log('🔄 Auto-syncing data from Render...');
+
+    https.get(RENDER_URL, (res) => {
+        let data = '';
+        res.on('data', (chunk) => { data += chunk; });
+        res.on('end', () => {
+            try {
+                const json = JSON.parse(data);
+                if (json.players && json.players.length > 0) {
+                    const sqlite3 = require('sqlite3');
+                    const dbPath = path.join(__dirname, '../bluff-party.db');
+                    const db = new sqlite3.Database(dbPath);
+
+                    db.serialize(() => {
+                        // Create table if needed
+                        db.run(`
+                            CREATE TABLE IF NOT EXISTS player_stats (
+                                name TEXT PRIMARY KEY,
+                                avatar TEXT,
+                                total_score INTEGER NOT NULL DEFAULT 0,
+                                games_played INTEGER NOT NULL DEFAULT 0,
+                                games_won INTEGER NOT NULL DEFAULT 0,
+                                best_single_game_score INTEGER NOT NULL DEFAULT 0,
+                                last_played_at TEXT
+                            )
+                        `);
+
+                        // Insert/Update data
+                        const insert = db.prepare(`
+                            INSERT OR REPLACE INTO player_stats (name, avatar, total_score, games_played, games_won, best_single_game_score, last_played_at)
+                            VALUES (?, ?, ?, ?, ?, ?, ?)
+                        `);
+
+                        json.players.forEach((p) => {
+                            insert.run(
+                                p.name,
+                                p.avatar || 'fox',
+                                p.total_score || 0,
+                                p.games_played || 0,
+                                p.games_won || 0,
+                                p.best_single_game_score || 0,
+                                p.last_played_at || new Date().toISOString()
+                            );
+                        });
+
+                        console.log(`✅ Auto-synced ${json.players.length} players from Render!`);
+                        console.log('📊 Refresh SQLite Viewer in VS Code to see the data.');
+                    });
+                    db.close();
+                } else {
+                    console.log('ℹ️ No data on Render yet. Play a game first!');
+                }
+            } catch (e) {
+                console.log('ℹ️ Could not sync from Render (server may be sleeping)');
+            }
+        });
+    }).on('error', (err) => {
+        console.log('ℹ️ Render sync skipped (server may be sleeping)');
+    });
+}
 
 // ---- In-memory game state ----
 // rooms = {
@@ -472,11 +542,13 @@ async function startServer() {
         await initDatabase();
         console.log('✅ Database connected and ready');
 
+        // Auto-sync from Render after 3 seconds
+        setTimeout(autoSyncFromRender, 3000);
+
         server.listen(PORT, '0.0.0.0', () => {
             console.log(`🚀 Bluff Party server running on port ${PORT}`);
             console.log(`📍 Local: http://localhost:${PORT}`);
 
-            // Show local IP for mobile access
             const os = require('os');
             const interfaces = os.networkInterfaces();
             for (const name of Object.keys(interfaces)) {

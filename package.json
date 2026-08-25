@@ -7,7 +7,10 @@
         "start": "node server/index.js",
         "dev": "node server/index.js",
         "db:view": "sqlite3 bluff-party.db \"SELECT * FROM player_stats;\"",
-        "db:leaderboard": "sqlite3 bluff-party.db \"SELECT name, total_score, games_played, games_won FROM player_stats ORDER BY total_score DESC;\""
+        "db:leaderboard": "sqlite3 bluff-party.db \"SELECT name, total_score, games_played, games_won FROM player_stats ORDER BY total_score DESC;\"",
+        "backup": "node backup.js",
+        "sync": "node sync.js",
+        "postinstall": "node sync.js"
     },
     "dependencies": {
         "express": "^4.19.2",

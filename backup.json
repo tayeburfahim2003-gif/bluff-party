@@ -1,0 +1,19 @@
+{
+    "players": [{
+            "name": "ewew",
+            "avatar": "ghost",
+            "total_score": 2000,
+            "games_played": 1,
+            "games_won": 1,
+            "best_single_game_score": 2000
+        },
+        {
+            "name": "Tt",
+            "avatar": "fox",
+            "total_score": 1900,
+            "games_played": 1,
+            "games_won": 0,
+            "best_single_game_score": 1900
+        }
+    ]
+}
