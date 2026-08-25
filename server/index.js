@@ -21,9 +21,15 @@ app.use(express.static(path.join(__dirname, "../public")));
 app.use(express.json());
 
 // ---- Leaderboard API (persistent, across all games ever played, all modes) ----
-app.get("/api/leaderboard", (req, res) => {
-    const limit = Math.min(parseInt(req.query.limit, 10) || 20, 100);
-    res.json({ players: getTopPlayers(limit) });
+app.get("/api/leaderboard", async(req, res) => {
+    try {
+        const limit = Math.min(parseInt(req.query.limit, 10) || 20, 100);
+        const players = await getTopPlayers(limit);
+        res.json({ players });
+    } catch (error) {
+        console.error('Leaderboard API error:', error);
+        res.status(500).json({ error: 'Failed to load leaderboard' });
+    }
 });
 
 app.get("/api/categories", (req, res) => {
@@ -253,19 +259,19 @@ function moveToPatternResults(room, roomCode) {
 // Ends the game right now: records the result and tells everyone it's over.
 // Used both when the host finishes the last round, and when too few
 // players remain to keep the game going.
-function endGame(room, roomCode, reason) {
+async function endGame(room, roomCode, reason) {
     clearRoundTimer(room);
     room.state = "gameover";
     const finalPlayers = publicPlayerList(room).sort((a, b) => b.score - a.score);
 
+    console.log(`🏁 Game ending in room ${roomCode} with ${finalPlayers.length} players`);
+
     if (finalPlayers.length > 0) {
         try {
-            // Now async - but we don't need to await since game is ending
-            recordGameResult({ roomCode, players: finalPlayers }).catch(err => {
-                console.error("Failed to record game result:", err);
-            });
+            await recordGameResult({ roomCode, players: finalPlayers });
+            console.log(`✅ Game results saved for room ${roomCode}`);
         } catch (err) {
-            console.error("Failed to record game result:", err);
+            console.error("❌ Failed to record game result:", err);
         }
     }
 
@@ -273,10 +279,10 @@ function endGame(room, roomCode, reason) {
 }
 
 // Moves to the next round (mode-aware), or ends the game if that was the last one.
-function advanceRound(room, roomCode) {
+async function advanceRound(room, roomCode) {
     room.roundIndex++;
     if (room.roundIndex >= room.rounds.length) {
-        endGame(room, roomCode);
+        await endGame(room, roomCode);
     } else if (room.mode === "pattern") {
         startPatternRound(room, roomCode);
     } else {
@@ -411,14 +417,14 @@ io.on("connection", (socket) => {
     });
 
     // ---- Host advances to next round or ends game ----
-    socket.on("host:next", ({ roomCode }) => {
+    socket.on("host:next", async({ roomCode }) => {
         const room = rooms[roomCode];
         if (!room || room.hostSocketId !== socket.id) return;
-        advanceRound(room, roomCode);
+        await advanceRound(room, roomCode);
     });
 
     // ---- Handle disconnects ----
-    socket.on("disconnect", () => {
+    socket.on("disconnect", async() => {
         const roomCode = socket.data.roomCode;
         if (roomCode && rooms[roomCode]) {
             const room = rooms[roomCode];
@@ -438,7 +444,7 @@ io.on("connection", (socket) => {
             // there's no one left to play against — end the game now instead of
             // forcing whoever's left to grind through the rest of the rounds alone.
             if (isMidGame(room) && remaining < 2) {
-                endGame(room, roomCode, "not-enough-players");
+                await endGame(room, roomCode, "not-enough-players");
                 return;
             }
 
