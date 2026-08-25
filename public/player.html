@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bluff Party - Join</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-180.png" />
+<meta name="theme-color" content="#170B2E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container center">
+
+    <!-- JOIN FORM -->
+    <div id="screen-join" style="width:100%;">
+      <h1 class="logo">🎭 Bluff Party</h1>
+      <div class="card">
+        <p class="status-text" style="margin-top:0; margin-bottom:10px;">Pick your character</p>
+        <div class="avatar-grid" id="avatar-grid"></div>
+
+        <input type="text" id="room-code-input" placeholder="ROOM CODE" maxlength="4" style="text-transform:uppercase; text-align:center; font-size:1.4rem; letter-spacing:0.1em; font-family:'Space Mono', monospace;" />
+        <input type="text" id="name-input" placeholder="Your name" maxlength="20" />
+        <button class="btn btn-primary" id="join-btn" style="width:100%;">Join Game</button>
+        <p class="error-text" id="join-error"></p>
+      </div>
+    </div>
+
+    <!-- WAITING IN LOBBY -->
+    <div id="screen-waiting" style="display:none;">
+      <div class="avatar-circle" id="waiting-avatar" style="width:80px; height:80px; font-size:2.4rem; margin:0 auto 16px;"></div>
+      <p class="status-text">You're in! Waiting for host to start...</p>
+    </div>
+
+    <!-- ANSWERING -->
+    <div id="screen-answering" style="display:none; width:100%;">
+      <div class="card">
+        <p class="prompt-text" id="prompt-text-answering"></p>
+        <input type="text" id="answer-input" placeholder="Type your best lie..." maxlength="100" />
+        <button class="btn btn-primary" id="submit-answer-btn" style="width:100%;">Submit</button>
+        <p class="status-text" id="answer-status"></p>
+      </div>
+    </div>
+
+    <!-- VOTING -->
+    <div id="screen-voting" style="display:none; width:100%;">
+      <div class="card">
+        <p class="prompt-text" id="prompt-text-voting"></p>
+        <p class="status-text" style="margin-bottom:12px;">Which one is TRUE?</p>
+        <div id="voting-options"></div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="screen-results" style="display:none; width:100%;">
+      <div class="card">
+        <p class="status-text">Waiting for host to show results...</p>
+        <p class="prompt-text" id="my-score" style="margin-top:12px;"></p>
+      </div>
+    </div>
+
+    <!-- GAME OVER -->
+    <div id="screen-gameover" style="display:none;">
+      <h1 class="logo">🏆</h1>
+      <p class="prompt-text" id="final-message"></p>
+    </div>
+
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="avatars.js"></script>
+  <script src="player.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>

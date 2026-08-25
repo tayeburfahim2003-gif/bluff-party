@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bluff Party - Host</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-180.png" />
+<meta name="theme-color" content="#170B2E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container center">
+
+    <!-- LOBBY -->
+    <div id="screen-lobby" style="width:100%;">
+      <h1 class="logo">🎭 Bluff Party</h1>
+      <p class="tagline">Players join at this site → tap "Join a Game"</p>
+      <div class="card">
+        <p class="status-text" style="margin-top:0;">Room Code</p>
+        <div class="room-code" id="room-code">----</div>
+        <p id="player-count" class="status-text">Waiting for players...</p>
+        <ul class="player-list" id="player-list"></ul>
+        <button class="btn btn-primary" id="start-btn" style="margin-top:24px;" disabled>
+          Start Game (need 2+ players)
+        </button>
+      </div>
+    </div>
+
+    <!-- ANSWERING -->
+    <div id="screen-answering" style="display:none; width:100%;">
+      <p class="status-text" id="round-label"></p>
+      <div class="card">
+        <p class="prompt-text" id="prompt-text-answering"></p>
+        <p class="status-text">Players are writing their lies...</p>
+        <div class="progress-grid" id="answering-grid"></div>
+      </div>
+    </div>
+
+    <!-- VOTING -->
+    <div id="screen-voting" style="display:none; width:100%;">
+      <p class="status-text" id="round-label-2"></p>
+      <div class="card">
+        <p class="prompt-text" id="prompt-text-voting"></p>
+        <p class="status-text">Players are voting on their phones now...</p>
+        <div class="progress-grid" id="voting-grid"></div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="screen-results" style="display:none; width:100%;">
+      <div class="card">
+        <p class="prompt-text" id="prompt-text-results"></p>
+        <p class="status-text">The truth: <strong id="real-answer-text"></strong></p>
+        <div id="results-answers" style="margin-top:16px;"></div>
+        <h3 style="margin-top:24px; font-family:'Bungee',cursive; font-size:1.1rem;">Scoreboard</h3>
+        <ul class="scoreboard" id="scoreboard"></ul>
+        <button class="btn btn-primary" id="next-btn" style="margin-top:20px;">Next Round</button>
+      </div>
+    </div>
+
+    <!-- GAME OVER -->
+    <div id="screen-gameover" style="display:none; width:100%;">
+      <h1 class="logo">Game Over!</h1>
+      <div class="card">
+        <div class="winner-spotlight" id="winner-spotlight"></div>
+        <ul class="scoreboard" id="final-scoreboard"></ul>
+        <a href="host.html" class="btn btn-primary" style="margin-top:20px;">Play Again</a>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="avatars.js"></script>
+  <script src="host.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
