@@ -15,7 +15,7 @@
 
     <!-- JOIN FORM -->
     <div id="screen-join" style="width:100%;">
-      <h1 class="logo">🎭 Bluff Party</h1>
+      <h1 class="logo">🎉 Party Games</h1>
       <div class="card">
         <p class="status-text" style="margin-top:0; margin-bottom:10px;">Pick your character</p>
         <div class="avatar-grid" id="avatar-grid"></div>
@@ -35,15 +35,27 @@
 
     <!-- ANSWERING -->
     <div id="screen-answering" style="display:none; width:100%;">
-      <div class="card">
+
+      <!-- Bluff Party answering -->
+      <div id="answering-bluff" class="card">
         <p class="prompt-text" id="prompt-text-answering"></p>
         <input type="text" id="answer-input" placeholder="Type your best lie..." maxlength="100" />
         <button class="btn btn-primary" id="submit-answer-btn" style="width:100%;">Submit</button>
         <p class="status-text" id="answer-status"></p>
       </div>
+
+      <!-- Pattern Puzzle answering -->
+      <div id="answering-pattern" class="card" style="display:none;">
+        <span class="difficulty-badge" id="pattern-difficulty-badge">EASY</span>
+        <div class="pattern-sequence" id="pattern-sequence-display"></div>
+        <div class="timer-bar-track"><div class="timer-bar-fill" id="pattern-timer-fill"></div></div>
+        <input type="number" id="pattern-answer-input" placeholder="Missing number" />
+        <button class="btn btn-primary" id="submit-pattern-btn" style="width:100%;">Submit</button>
+        <p class="status-text" id="pattern-answer-status"></p>
+      </div>
     </div>
 
-    <!-- VOTING -->
+    <!-- VOTING (Bluff Party only) -->
     <div id="screen-voting" style="display:none; width:100%;">
       <div class="card">
         <p class="prompt-text" id="prompt-text-voting"></p>

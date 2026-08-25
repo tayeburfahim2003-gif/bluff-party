@@ -51,13 +51,32 @@ bluff-party/
 ## How the game works
 
 1. Host opens the site, clicks "Host a Game" -> gets a 4-letter room code.
-2. Players join on their phones with that code + their name.
-3. Host clicks Start. Each round:
+2. Players join on their phones with that code + their name + pick a character avatar.
+3. Host picks a category and number of rounds, then clicks Start. Each round:
    - Everyone sees a real trivia fact with a blank, and writes a fake answer.
    - All fake answers + the ONE real answer get shuffled and shown anonymously.
    - Everyone votes for the answer they think is true (can't vote your own).
    - Scoring: +1000 for finding the truth, +500 for every person you fooled.
-4. After all rounds, final leaderboard is shown.
+4. After all rounds, final leaderboard is shown, and results are saved to the
+   permanent all-time leaderboard at /leaderboard.html.
+
+## Capacity
+
+- Up to 30 players per room, 20 character avatars to choose from.
+- 89 trivia prompts across 7 categories (animals, science, history, geography,
+  pop-culture, food, human body) - host can pick a specific category or mix all.
+- Games can run 5-20 rounds, host's choice.
+- A persistent all-time leaderboard (SQLite, via `server/db.js`) tracks every
+  player's total score, games played, wins, and best single-game score across
+  every game ever played on the server - visible publicly at `/leaderboard.html`.
+
+**Note on the leaderboard's persistence:** it's stored in a local SQLite file
+(`bluff-party.db`). This survives fine while the server keeps running, but
+Render's **free tier** uses temporary disk storage that can be wiped on
+restart/redeploy/sleep-wake cycles. For a leaderboard that's guaranteed
+permanent, you'd want Render's paid persistent disk, or to swap in a free
+hosted database (e.g. Supabase's free Postgres tier) - a config change, not
+a rewrite, when you're ready for that step.
 
 ## Why this is a good portfolio project
 

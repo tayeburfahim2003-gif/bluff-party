@@ -13,16 +13,74 @@
 <body>
   <div class="container center">
 
+    <!-- MODE SELECT -->
+    <div id="screen-mode" style="width:100%;">
+      <h1 class="logo">🎉 Party Games</h1>
+      <p class="tagline">Pick a mode — players join at this site after you create the room.</p>
+      <div class="mode-grid">
+        <button class="mode-card" id="mode-bluff-btn" type="button">
+          <span class="mode-emoji">🎭</span>
+          <span>
+            <div class="mode-title">Bluff Party</div>
+            <div class="mode-desc">Lie convincingly, spot the truth among everyone's fake answers.</div>
+          </span>
+        </button>
+        <button class="mode-card" id="mode-pattern-btn" type="button">
+          <span class="mode-emoji">🔢</span>
+          <span>
+            <div class="mode-title">Pattern Puzzle</div>
+            <div class="mode-desc">Race to spot the number pattern and fill in the blank before time runs out.</div>
+          </span>
+        </button>
+      </div>
+    </div>
+
     <!-- LOBBY -->
-    <div id="screen-lobby" style="width:100%;">
-      <h1 class="logo">🎭 Bluff Party</h1>
+    <div id="screen-lobby" style="display:none; width:100%;">
+      <h1 class="logo" id="lobby-title">🎭 Bluff Party</h1>
       <p class="tagline">Players join at this site → tap "Join a Game"</p>
       <div class="card">
         <p class="status-text" style="margin-top:0;">Room Code</p>
         <div class="room-code" id="room-code">----</div>
-        <p id="player-count" class="status-text">Waiting for players...</p>
+        <p id="player-count" class="status-text">Waiting for players... (up to 30)</p>
         <ul class="player-list" id="player-list"></ul>
-        <button class="btn btn-primary" id="start-btn" style="margin-top:24px;" disabled>
+
+        <!-- Bluff Party options -->
+        <div id="bluff-options" style="margin-top:20px; text-align:left;">
+          <label class="status-text" style="display:block; margin-bottom:6px;">Category</label>
+          <select id="category-select" class="game-select">
+            <option value="all">All categories (mixed)</option>
+          </select>
+
+          <label class="status-text" style="display:block; margin:14px 0 6px;">Number of rounds</label>
+          <select id="rounds-select" class="game-select">
+            <option value="5">5 rounds (short)</option>
+            <option value="8">8 rounds (standard)</option>
+            <option value="12">12 rounds (long)</option>
+            <option value="20">20 rounds (marathon)</option>
+          </select>
+        </div>
+
+        <!-- Pattern Puzzle options -->
+        <div id="pattern-options" style="display:none; margin-top:20px; text-align:left;">
+          <label class="status-text" style="display:block; margin-bottom:6px;">Difficulty</label>
+          <select id="difficulty-select" class="game-select">
+            <option value="mixed">Mixed (all levels)</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+
+          <label class="status-text" style="display:block; margin:14px 0 6px;">Number of rounds</label>
+          <select id="pattern-rounds-select" class="game-select">
+            <option value="5">5 rounds (short)</option>
+            <option value="8">8 rounds (standard)</option>
+            <option value="12">12 rounds (long)</option>
+            <option value="16">16 rounds (marathon)</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary" id="start-btn" style="margin-top:20px;" disabled>
           Start Game (need 2+ players)
         </button>
       </div>
@@ -31,14 +89,25 @@
     <!-- ANSWERING -->
     <div id="screen-answering" style="display:none; width:100%;">
       <p class="status-text" id="round-label"></p>
-      <div class="card">
+
+      <!-- Bluff Party answering -->
+      <div id="answering-bluff" class="card">
         <p class="prompt-text" id="prompt-text-answering"></p>
         <p class="status-text">Players are writing their lies...</p>
-        <div class="progress-grid" id="answering-grid"></div>
+        <div class="progress-grid" id="answering-grid-bluff"></div>
+      </div>
+
+      <!-- Pattern Puzzle answering -->
+      <div id="answering-pattern" class="card" style="display:none;">
+        <span class="difficulty-badge" id="pattern-difficulty-badge">EASY</span>
+        <div class="pattern-sequence" id="pattern-sequence-display"></div>
+        <div class="timer-bar-track"><div class="timer-bar-fill" id="pattern-timer-fill"></div></div>
+        <p class="status-text">Players are racing to solve it...</p>
+        <div class="progress-grid" id="answering-grid-pattern"></div>
       </div>
     </div>
 
-    <!-- VOTING -->
+    <!-- VOTING (Bluff Party only) -->
     <div id="screen-voting" style="display:none; width:100%;">
       <p class="status-text" id="round-label-2"></p>
       <div class="card">
@@ -50,11 +119,22 @@
 
     <!-- RESULTS -->
     <div id="screen-results" style="display:none; width:100%;">
-      <div class="card">
+      <!-- Bluff Party results -->
+      <div id="results-bluff" class="card">
         <p class="prompt-text" id="prompt-text-results"></p>
         <p class="status-text">The truth: <strong id="real-answer-text"></strong></p>
         <div id="results-answers" style="margin-top:16px;"></div>
-        <h3 style="margin-top:24px; font-family:'Bungee',cursive; font-size:1.1rem;">Scoreboard</h3>
+      </div>
+
+      <!-- Pattern Puzzle results -->
+      <div id="results-pattern" class="card" style="display:none;">
+        <p class="status-text" style="margin-bottom:6px;">The pattern was:</p>
+        <div class="pattern-sequence" id="pattern-solved-sequence"></div>
+        <div id="pattern-results-list" style="margin-top:16px;"></div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h3 style="font-family:'Bungee',cursive; font-size:1.1rem;">Scoreboard</h3>
         <ul class="scoreboard" id="scoreboard"></ul>
         <button class="btn btn-primary" id="next-btn" style="margin-top:20px;">Next Round</button>
       </div>

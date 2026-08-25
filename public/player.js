@@ -1,7 +1,9 @@
 const socket = io();
 let roomCode = null;
 let myId = null;
+let myMode = "bluff"; // set once we successfully join a room
 let selectedAvatarId = AVATARS[0].id;
+let timerInterval = null;
 
 function showScreen(id) {
   ["screen-join", "screen-waiting", "screen-answering", "screen-voting", "screen-results", "screen-gameover"].forEach((s) => {
@@ -48,6 +50,7 @@ document.getElementById("join-btn").addEventListener("click", () => {
   socket.emit("player:join", { roomCode: code, name, avatar: selectedAvatarId }, (res) => {
     if (res.ok) {
       roomCode = code;
+      myMode = res.mode || "bluff";
       document.getElementById("waiting-avatar").outerHTML = circleHtml(selectedAvatarId, "width:80px;height:80px;font-size:2.4rem;margin:0 auto 16px;");
       showScreen("screen-waiting");
     } else {
@@ -56,8 +59,14 @@ document.getElementById("join-btn").addEventListener("click", () => {
   });
 });
 
+// ============================================================
+// Bluff Party round flow
+// ============================================================
+
 socket.on("round:start", ({ prompt }) => {
   showScreen("screen-answering");
+  document.getElementById("answering-bluff").style.display = "block";
+  document.getElementById("answering-pattern").style.display = "none";
   document.getElementById("prompt-text-answering").textContent = prompt;
   document.getElementById("answer-input").value = "";
   document.getElementById("answer-input").disabled = false;
@@ -103,13 +112,88 @@ socket.on("round:results", ({ players }) => {
   document.getElementById("my-score").textContent = me ? `Your score: ${me.score}` : "";
 });
 
-socket.on("game:over", ({ players }) => {
+// ============================================================
+// Pattern Puzzle round flow
+// ============================================================
+
+function renderPatternSequence(sequence) {
+  const container = document.getElementById("pattern-sequence-display");
+  container.innerHTML = sequence
+    .map((n) => (n === null ? `<div class="pattern-tile blank">?</div>` : `<div class="pattern-tile">${n}</div>`))
+    .join("");
+}
+
+function startTimerBar(timeLimitMs) {
+  clearInterval(timerInterval);
+  const fill = document.getElementById("pattern-timer-fill");
+  const start = Date.now();
+  fill.style.width = "100%";
+  fill.classList.remove("urgent");
+
+  timerInterval = setInterval(() => {
+    const elapsed = Date.now() - start;
+    const pct = Math.max(0, 100 - (elapsed / timeLimitMs) * 100);
+    fill.style.width = pct + "%";
+    if (pct < 25) fill.classList.add("urgent");
+    if (elapsed >= timeLimitMs) clearInterval(timerInterval);
+  }, 100);
+}
+
+socket.on("pattern:round:start", ({ sequence, difficulty, timeLimitMs }) => {
+  showScreen("screen-answering");
+  document.getElementById("answering-bluff").style.display = "none";
+  document.getElementById("answering-pattern").style.display = "block";
+
+  const badge = document.getElementById("pattern-difficulty-badge");
+  badge.textContent = difficulty.toUpperCase();
+  badge.className = `difficulty-badge ${difficulty}`;
+
+  renderPatternSequence(sequence);
+  startTimerBar(timeLimitMs);
+
+  document.getElementById("pattern-answer-input").value = "";
+  document.getElementById("pattern-answer-input").disabled = false;
+  document.getElementById("submit-pattern-btn").disabled = false;
+  document.getElementById("pattern-answer-status").textContent = "";
+});
+
+document.getElementById("submit-pattern-btn").addEventListener("click", () => {
+  const value = document.getElementById("pattern-answer-input").value;
+  if (value === "" || Number.isNaN(Number(value))) return;
+  socket.emit("player:pattern:answer", { roomCode, value });
+  document.getElementById("pattern-answer-input").disabled = true;
+  document.getElementById("submit-pattern-btn").disabled = true;
+  document.getElementById("pattern-answer-status").textContent = "Answer submitted! Waiting for others...";
+});
+
+socket.on("pattern:round:results", ({ results }) => {
+  clearInterval(timerInterval);
+  showScreen("screen-results");
+  const me = results.find((r) => r.id === myId);
+  document.getElementById("my-score").textContent = me
+    ? (me.correct ? `Correct! +${me.pointsEarned} points` : "Not quite — better luck next round")
+    : "";
+});
+
+// ============================================================
+// Shared: game over
+// ============================================================
+
+socket.on("game:over", ({ players, reason }) => {
   showScreen("screen-gameover");
+
+  if (!players || players.length === 0) {
+    document.getElementById("final-message").textContent = "Game ended — everyone left.";
+    return;
+  }
+
   const sorted = [...players].sort((a, b) => b.score - a.score);
   const myRank = sorted.findIndex((p) => p.id === myId) + 1;
   const winner = sorted[0];
-  document.getElementById("final-message").textContent =
-    myRank === 1 ? "You won! 🎉" : `${winner.name} won! You placed #${myRank}`;
+
+  const prefix = reason === "not-enough-players" ? "A player left, so the game ended early. " : "";
+  const outcome = myRank === 1 ? "You won! 🎉" : `${winner.name} won! You placed #${myRank}`;
+  document.getElementById("final-message").textContent = prefix + outcome;
 });
 
 socket.on("room:closed", () => {

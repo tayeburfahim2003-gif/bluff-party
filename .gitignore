@@ -1,1 +1,5 @@
-node_modules
+node_modules/
+bluff-party.db
+bluff-party.db-journal
+bluff-party.db-wal
+bluff-party.db-shm

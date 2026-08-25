@@ -13,6 +13,14 @@ const AVATARS = [
   { id: "owl", emoji: "🦉", color: "#D2A66C" },
   { id: "octopus", emoji: "🐙", color: "#FF5C8A" },
   { id: "ninja", emoji: "🥷", color: "#8C8CFF" },
+  { id: "turtle", emoji: "🐢", color: "#6FE38A" },
+  { id: "bee", emoji: "🐝", color: "#FFD93D" },
+  { id: "frog", emoji: "🐸", color: "#7BE07B" },
+  { id: "koala", emoji: "🐨", color: "#B0B0C8" },
+  { id: "penguin", emoji: "🐧", color: "#8FD8FF" },
+  { id: "shark", emoji: "🦈", color: "#6CA6FF" },
+  { id: "wizard", emoji: "🧙", color: "#C58CFF" },
+  { id: "vampire", emoji: "🧛", color: "#FF6C8C" },
 ];
 
 function getAvatar(id) {

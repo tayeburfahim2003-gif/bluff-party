@@ -95,6 +95,25 @@ input[type="text"] {
 input[type="text"]::placeholder { color: rgba(255, 246, 234, 0.4); }
 input[type="text"]:focus { outline: none; border-color: var(--accent-gold); }
 
+.game-select {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.98rem;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FFF6EA' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+.game-select:focus { outline: none; border-color: var(--accent-gold); }
+.game-select option { background: #241442; color: var(--text-main); }
+
 .room-code {
   font-family: 'Space Mono', monospace;
   font-size: 3.4rem;
@@ -123,16 +142,19 @@ input[type="text"]:focus { outline: none; border-color: var(--accent-gold); }
 /* ---- Character / avatar select grid ---- */
 .avatar-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
   margin: 4px 0 20px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 .avatar-btn {
   aspect-ratio: 1;
-  border-radius: 16px;
+  border-radius: 14px;
   border: 3px solid transparent;
   background: rgba(255, 255, 255, 0.06);
-  font-size: 1.8rem;
+  font-size: 1.5rem;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -330,3 +352,117 @@ input[type="text"]:focus { outline: none; border-color: var(--accent-gold); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* ---- Mode select screen ---- */
+.mode-grid { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+.mode-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  padding: 20px;
+  border-radius: 18px;
+  border: 2px solid var(--border-soft);
+  background: var(--bg-card);
+  color: var(--text-main);
+  cursor: pointer;
+  font-family: 'Poppins', sans-serif;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.mode-card:hover { transform: translateY(-3px); border-color: var(--accent-gold); background: var(--bg-card-hover); }
+.mode-card .mode-emoji { font-size: 2.2rem; flex-shrink: 0; }
+.mode-card .mode-title { font-family: 'Bungee', cursive; font-size: 1.05rem; margin-bottom: 4px; }
+.mode-card .mode-desc { color: var(--text-dim); font-size: 0.88rem; line-height: 1.4; }
+
+/* ---- Pattern Puzzle sequence display ---- */
+.pattern-sequence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin: 20px 0;
+}
+.pattern-tile {
+  min-width: 54px;
+  height: 54px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 2px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 1.3rem;
+}
+.pattern-tile.blank {
+  border-color: var(--accent-gold);
+  background: rgba(255, 201, 60, 0.14);
+  color: var(--accent-gold);
+  animation: pulse-glow 1.8s ease-in-out infinite;
+}
+.pattern-tile.correct { border-color: var(--accent-mint); background: rgba(61, 255, 192, 0.16); color: var(--accent-mint); }
+
+.difficulty-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+.difficulty-badge.easy { background: rgba(61, 255, 192, 0.18); color: var(--accent-mint); }
+.difficulty-badge.medium { background: rgba(255, 201, 60, 0.18); color: var(--accent-gold); }
+.difficulty-badge.hard { background: rgba(255, 61, 127, 0.18); color: var(--accent-pink); }
+
+/* ---- Countdown timer bar ---- */
+.timer-bar-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin: 14px 0 4px;
+}
+.timer-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-mint), var(--accent-gold));
+  transition: width 0.2s linear, background 0.2s linear;
+}
+.timer-bar-fill.urgent { background: linear-gradient(90deg, var(--accent-pink), #ff8a4c); }
+
+/* ---- Pattern guess input ---- */
+input[type="number"] {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 2px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  font-family: 'Space Mono', monospace;
+  font-size: 1.3rem;
+  text-align: center;
+  margin-bottom: 14px;
+}
+input[type="number"]::placeholder { color: rgba(255, 246, 234, 0.4); }
+input[type="number"]:focus { outline: none; border-color: var(--accent-gold); }
+
+/* ---- Pattern round results list ---- */
+.pattern-result-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-soft);
+}
+.pattern-result-row.correct { border-color: var(--accent-mint); background: rgba(61, 255, 192, 0.1); }
+.pattern-result-row.incorrect { opacity: 0.75; }
+.pattern-result-row .pr-name { font-weight: 600; flex: 1; text-align: left; }
+.pattern-result-row .pr-answer { font-family: 'Space Mono', monospace; color: var(--text-dim); font-size: 0.9rem; }
+.pattern-result-row .pr-points { font-family: 'Space Mono', monospace; font-weight: 700; color: var(--accent-gold); min-width: 56px; text-align: right; }
