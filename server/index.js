@@ -472,8 +472,20 @@ async function startServer() {
         await initDatabase();
         console.log('✅ Database connected and ready');
 
-        server.listen(PORT, () => {
+        server.listen(PORT, '0.0.0.0', () => {
             console.log(`🚀 Bluff Party server running on port ${PORT}`);
+            console.log(`📍 Local: http://localhost:${PORT}`);
+
+            // Show local IP for mobile access
+            const os = require('os');
+            const interfaces = os.networkInterfaces();
+            for (const name of Object.keys(interfaces)) {
+                for (const iface of interfaces[name]) {
+                    if (iface.family === 'IPv4' && !iface.internal) {
+                        console.log(`📱 Mobile: http://${iface.address}:${PORT}`);
+                    }
+                }
+            }
         });
     } catch (error) {
         console.error('❌ Failed to start server:', error);
